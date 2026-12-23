@@ -47,7 +47,7 @@ In testing, both methods brought the same AirPods down to 60 ms. If the Game Mod
 
 ## Install
 
-1. Download `AirLatency.zip` from the [latest release](https://github.com/Simos805/AirLatency/releases/latest), open it and move AirLatency to Applications.
+1. Download `AirLatency.dmg` from the [latest release](https://github.com/Simos805/AirLatency/releases/latest), open it and drag AirLatency to Applications.
 2. Open AirLatency. It is not notarized by Apple, so macOS blocks it the first time. If you trust it, go to System Settings > Privacy & Security and choose Open Anyway.
 3. If the app shows **Set Up…**, click it and enter an administrator password. It only appears when Xcode's tool is not available.
 
