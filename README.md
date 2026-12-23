@@ -22,6 +22,7 @@ A small macOS app that switches AirPods to their low latency Bluetooth mode when
 - **Automatic low latency:** turns it on only while one of the apps you choose is open *and* sound is going to AirPods.
 - **Keep AirPods awake:** under the same condition, plays an inaudible signal so the audio connection stays active.
 - **Live latency:** shows the value macOS logs for the headphones each time it changes.
+- **Updates itself:** finds new versions and installs them with one click. Nothing else needs to be installed.
 - **Runs in the background:** closing the window or pressing ⌘Q hides the app completely. Open it again to get the window back, or use the Quit button to stop it.
 
 The interface is translated into 36 languages. The translations have not been reviewed by native speakers, so corrections are welcome in [`Localizations.txt`](Localizations.txt).
@@ -51,6 +52,14 @@ In testing, both methods brought the same AirPods down to 60 ms. If the Game Mod
 2. Open AirLatency. It is not notarized by Apple, so macOS blocks it the first time. If you trust it, go to System Settings > Privacy & Security and choose Open Anyway.
 3. If the app shows **Set Up…**, click it and enter an administrator password. It only appears when Xcode's tool is not available.
 
+### Updates
+
+AirLatency looks for a new version once a day. When there is one, an **Update Available…** button appears in its window; no window opens by itself. You can also choose AirLatency > Check for Updates… in the menu bar, and turn the daily check off with Check for Updates Automatically.
+
+The check only downloads a small file from this repository. Updates are installed only if they are signed with the developer's key.
+
+If you downloaded version 1.0 on or before 23 December 2026 and there is no Check for Updates… in the menu, download the app once more.
+
 ### What the setup changes
 
 This applies only without Xcode. macOS normally allows Game Mode only for a full-screen game in front. The setup turns off those two requirements in `/Library/Preferences/com.apple.gamepolicyd`: `fullscreenRequirementEnabled` and `inputFocusRequirementEnabled`.
@@ -61,7 +70,7 @@ These settings are undocumented and apply to the whole Mac. Other games may also
 
 ## Build
 
-Building needs Xcode 26 or later.
+Building needs Xcode 26 or later. The first build downloads [Sparkle](https://sparkle-project.org), the open source framework used for updates, and verifies its checksum.
 
 ```bash
 zsh build.sh
@@ -85,6 +94,7 @@ This creates `AirLatency.app` in the same folder. Move it to Applications before
 | `Helper/` | An invisible app declared as a game. Used only without Xcode; Game Mode stays on while it runs |
 | `BluetoothLatency.swift` | Reads the latency from the system log, only while the window is open |
 | `KeepAlive.swift` | Plays a signal at about -100 dBFS without blocking sleep |
+| `Updates.swift` | Finds and installs new versions with Sparkle |
 | `Model.swift` | Decides when each feature runs |
 
 Not affiliated with Apple. AirPods, Final Cut Pro and macOS are trademarks of Apple Inc.

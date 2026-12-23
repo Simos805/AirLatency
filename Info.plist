@@ -13,5 +13,15 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <!-- Ξεκινά κρυφή. Το εικονίδιο στο Dock εμφανίζεται μαζί με το παράθυρο. -->
 <key>LSUIElement</key><true/>
+<!-- Ενημερώσεις (Sparkle). Δεκτές μόνο όσες υπογράφει το ιδιωτικό κλειδί του κατόχου. -->
+<key>SUFeedURL</key><string>https://raw.githubusercontent.com/Simos805/AirLatency/main/appcast.xml</string>
+<key>SUPublicEDKey</key><string>ZlcB0RdnaOMWlvftJb/GC0MMa6Ho7IVLvwI7qOJBCS0=</string>
+<key>SUEnableAutomaticChecks</key><true/>
+<key>SUAllowsAutomaticUpdates</key><false/>
+<key>SURequireFeedBundleIdentifier</key><true/>
+<key>SURequireSignedFeed</key><true/>
+<key>SUVerifyUpdateBeforeExtraction</key><true/>
+<key>SUAllowsKeyRotationBeforeExtraction</key><false/>
+<key>SUAllowsPackageUpdates</key><false/>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 </dict></plist>
