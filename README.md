@@ -54,11 +54,11 @@ In testing, both methods brought the same AirPods down to 60 ms. If the Game Mod
 
 ### Updates
 
-AirLatency looks for a new version once a day. When there is one, an **Update Available…** button appears in its window; no window opens by itself. You can also choose AirLatency > Check for Updates… in the menu bar, and turn the daily check off with Check for Updates Automatically.
+AirLatency looks for a new version every day. In its window you can change that to every week or never, or click **Check Now**. When a new version is found on its own, that button turns into **Update Available…**; no window opens by itself.
 
 The check only downloads a small file from this repository. Updates are installed only if they are signed with the developer's key.
 
-If you downloaded version 1.0 on or before 23 December 2026 and there is no Check for Updates… in the menu, download the app once more.
+The first copies of version 1.0 could not update themselves. If yours has no Check for Updates… in the AirLatency menu, download the app once more.
 
 ### What the setup changes
 
