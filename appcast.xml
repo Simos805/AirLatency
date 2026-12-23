@@ -5,20 +5,21 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <title>AirLatency</title>
         <sparkle:bundleIdentifier>local.airlatency</sparkle:bundleIdentifier>
         <item>
-            <title>1.0</title>
-            <pubDate>Wed, 23 Dec 2026 19:53:12 +0200</pubDate>
+            <title>1.1</title>
+            <pubDate>Wed, 23 Dec 2026 20:01:02 +0200</pubDate>
             <link>https://github.com/Simos805/AirLatency</link>
-            <sparkle:version>1</sparkle:version>
-            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[- Updates: AirLatency now finds new versions and installs them itself.
-- New icon with AirPods Pro.
+            <description sparkle:format="markdown"><![CDATA[- Check for updates with a button in the window.
+- Choose how often AirLatency looks for updates: every day, every week or never.
+- The Low latency switch now explains that it is manual and ignores the app and AirPods rule.
 ]]></description>
-            <enclosure url="https://github.com/Simos805/AirLatency/releases/download/v1.0/AirLatency.dmg" length="3863040" type="application/octet-stream" sparkle:edSignature="VfHxZREICnWx8ucNxQm6mMphM02epTP4vurmicgto6ejpSllSSbRKMFtZyl2AgO1Gl0JG16e4K1RfMcHMnsnDQ=="></enclosure>
+            <enclosure url="https://github.com/Simos805/AirLatency/releases/download/v1.1/AirLatency.dmg" length="3873792" type="application/octet-stream" sparkle:edSignature="3Ib+HU3fGy+Cm1FHAum3Ndm9NmJ7L4DWW4xgoscNqO2rZqjJI4Owu2AmMeH2FBVKYzIbId0yXEpKTEq7rk5fDw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 4+OwGoZugQbncxTs9t/k/egY4EChY/ZumrVKCCehzOjZb6LqZBSkiOq6XwG61IgoH++AgKQDKFpzgD6bioPwBg==
-length: 1434
+edSignature: c70Bxm8g79JCLML4TUWG5PdMtOSjXUvAnYvTwQkmMHwdG93Zpcjm5NeLtT3y285zSupoNy6HwqNvhjCI4jR4CA==
+length: 1558
 -->
