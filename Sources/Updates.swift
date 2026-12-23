@@ -1,6 +1,6 @@
 import Sparkle
 
-/// Ενημερώσεις μέσω Sparkle. Ψάχνει μία φορά τη μέρα και δεν πετάει ποτέ παράθυρο από το παρασκήνιο:
+/// Ενημερώσεις μέσω Sparkle. Ψάχνει κάθε μέρα ή εβδομάδα και δεν πετάει ποτέ παράθυρο από το παρασκήνιο:
 /// αν βρει νέα έκδοση, εμφανίζεται ένα κουμπί στο παράθυρο της εφαρμογής.
 final class Updates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
     @Published private(set) var isWaiting = false
@@ -15,10 +15,22 @@ final class Updates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandard
 
     var canCheck: Bool { controller.updater.canCheckForUpdates }
 
-    var isAutomatic: Bool {
-        get { controller.updater.automaticallyChecksForUpdates }
-        set { controller.updater.automaticallyChecksForUpdates = newValue }
+    enum Schedule: String, CaseIterable { case daily, weekly, never }
+
+    /// Αποθηκεύεται από το ίδιο το Sparkle.
+    var schedule: Schedule {
+        get {
+            guard controller.updater.automaticallyChecksForUpdates else { return .never }
+            return controller.updater.updateCheckInterval > Self.day ? .weekly : .daily
+        }
+        set {
+            objectWillChange.send()
+            controller.updater.automaticallyChecksForUpdates = newValue != .never
+            if newValue != .never { controller.updater.updateCheckInterval = newValue == .weekly ? 7 * Self.day : Self.day }
+        }
     }
+
+    private static let day: TimeInterval = 86_400
 
     func check() { controller.checkForUpdates(nil) }
 

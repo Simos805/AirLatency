@@ -94,15 +94,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     @objc private func checkForUpdates() { updates.check() }
 
-    @objc private func toggleAutomaticUpdates() { updates.isAutomatic.toggle() }
-
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         switch item.action {
         case #selector(removeSetup): return GameMode.isSetUp
         case #selector(checkForUpdates): return updates.canCheck
-        case #selector(toggleAutomaticUpdates):
-            item.state = updates.isAutomatic ? .on : .off
-            return true
         default: return true
         }
     }
@@ -112,7 +107,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         app.addItem(withTitle: L("about"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: L("update"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
-        app.addItem(withTitle: L("update_auto"), action: #selector(toggleAutomaticUpdates), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: L("setup_remove"), action: #selector(removeSetup), keyEquivalent: "").target = self
         app.addItem(.separator())

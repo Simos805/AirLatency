@@ -8,9 +8,12 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            row("low", help: "low_help", isOn: model.manualOn, set: model.setManual)
-                .font(.headline)
-                .disabled(!model.isReady)
+            VStack(alignment: .leading, spacing: 4) {
+                row("low", help: "low_help", isOn: model.manualOn, set: model.setManual)
+                    .font(.headline)
+                    .disabled(!model.isReady)
+                Text(L("low_help")).font(.caption).opacity(0.8).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(status)
@@ -53,9 +56,15 @@ struct ContentView: View {
                 Text(L("login_approve")).font(.caption).opacity(0.8)
             }
             HStack {
-                if updates.isWaiting {
-                    Button(L("update_ready"), action: updates.check).modifier(GlassButton())
+                Text(L("update_auto")).frame(maxWidth: .infinity, alignment: .leading)
+                Picker(L("update_auto"), selection: Binding(get: { updates.schedule }, set: { updates.schedule = $0 })) {
+                    ForEach(Updates.Schedule.allCases, id: \.self) { Text(L("update_\($0.rawValue)")) }
                 }
+                .labelsHidden()
+                .fixedSize()
+            }
+            HStack {
+                Button(L(updates.isWaiting ? "update_ready" : "update_now"), action: updates.check).modifier(GlassButton())
                 Spacer()
                 Button(L("quit"), action: quit).modifier(GlassButton())
             }
