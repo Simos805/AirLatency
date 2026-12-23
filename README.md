@@ -29,10 +29,39 @@ The interface is translated into 36 languages. The translations have not been re
 ## Requirements
 
 - An Apple silicon Mac with macOS 15 or later. It has only been tested on macOS 27.3.
-- Xcode 26 or later, **also for running the app**: Game Mode is controlled with Xcode's `gamepolicyctl` tool.
 - An administrator account for the latency reading, which comes from the system log.
 
+## With or without Xcode
+
+You do not need Xcode, but the app behaves a little differently if you have it. It checks by itself and picks the method; there is nothing to choose.
+
+| | With Xcode | Without Xcode |
+|---|---|---|
+| **What you see** | Nothing. Low latency turns on silently. | macOS visibly turns on Game Mode each time low latency starts, for example when you open Final Cut Pro with automatic mode on. |
+| **Setup** | None | Once, with an administrator password |
+| **How it works** | Xcode's own `gamepolicyctl` tool | An invisible helper app that macOS treats as a game |
+
+**Why the difference?** AirPods switch to low latency only while Game Mode is on, so both methods turn it on. Only Apple's own tool can do that silently. Apple ships it inside Xcode and its license does not allow including it in this app. Without it, the app has to look like a game to macOS, so macOS announces Game Mode as it would for any game.
+
+In testing, both methods brought the same AirPods down to 60 ms. If the Game Mode notice bothers you, installing Xcode is enough: the app uses it the next time it starts.
+
+## Install
+
+1. Download `AirLatency.zip` from the [latest release](https://github.com/Simos805/AirLatency/releases/latest), open it and move AirLatency to Applications.
+2. Open AirLatency. It is not notarized by Apple, so macOS blocks it the first time. If you trust it, go to System Settings > Privacy & Security and choose Open Anyway.
+3. If the app shows **Set Up…**, click it and enter an administrator password. It only appears when Xcode's tool is not available.
+
+### What the setup changes
+
+This applies only without Xcode. macOS normally allows Game Mode only for a full-screen game in front. The setup turns off those two requirements in `/Library/Preferences/com.apple.gamepolicyd`: `fullscreenRequirementEnabled` and `inputFocusRequirementEnabled`.
+
+These settings are undocumented and apply to the whole Mac. Other games may also turn on Game Mode while in a window or in the background, and a macOS update may stop the settings from working.
+
+**If you ran the setup**, before you delete the app choose AirLatency > Undo Setup… in the menu bar. Deleting the app alone does not restore the settings.
+
 ## Build
+
+Building needs Xcode 26 or later.
 
 ```bash
 zsh build.sh
@@ -52,7 +81,8 @@ This creates `AirLatency.app` in the same folder. Move it to Applications before
 
 | File | Role |
 |---|---|
-| `GameMode.swift` | Runs `gamepolicyctl game-mode set on` or `auto` |
+| `GameMode.swift` | Picks the method, runs Xcode's tool or the setup and helper, and reads the Game Mode state |
+| `Helper/` | An invisible app declared as a game. Used only without Xcode; Game Mode stays on while it runs |
 | `BluetoothLatency.swift` | Reads the latency from the system log, only while the window is open |
 | `KeepAlive.swift` | Plays a signal at about -100 dBFS without blocking sleep |
 | `Model.swift` | Decides when each feature runs |
