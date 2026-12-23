@@ -5,21 +5,21 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <title>AirLatency</title>
         <sparkle:bundleIdentifier>local.airlatency</sparkle:bundleIdentifier>
         <item>
-            <title>1.1</title>
-            <pubDate>Wed, 23 Dec 2026 20:01:02 +0200</pubDate>
+            <title>1.2</title>
+            <pubDate>Wed, 23 Dec 2026 20:15:31 +0200</pubDate>
             <link>https://github.com/Simos805/AirLatency</link>
-            <sparkle:version>2</sparkle:version>
-            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>1.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[- Check for updates with a button in the window.
-- Choose how often AirLatency looks for updates: every day, every week or never.
-- The Low latency switch now explains that it is manual and ignores the app and AirPods rule.
+            <description sparkle:format="markdown"><![CDATA[- Updates can now install by themselves. AirLatency waits until its window is closed and low latency is off, then restarts in the background.
+- Turn this off with "Install updates automatically" in the window.
+- The + button now lines up with the app icons.
 ]]></description>
-            <enclosure url="https://github.com/Simos805/AirLatency/releases/download/v1.1/AirLatency.dmg" length="3873792" type="application/octet-stream" sparkle:edSignature="3Ib+HU3fGy+Cm1FHAum3Ndm9NmJ7L4DWW4xgoscNqO2rZqjJI4Owu2AmMeH2FBVKYzIbId0yXEpKTEq7rk5fDw=="></enclosure>
+            <enclosure url="https://github.com/Simos805/AirLatency/releases/download/v1.2/AirLatency.dmg" length="3880960" type="application/octet-stream" sparkle:edSignature="o/+mZlg+LDAkZmyvyXQkinPP052PVBbo6RtFoHCOPopuQByyAxZ3pVf2gE0AIkvr+B7Gbh0qC/dSbZeOHYGxAg=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: c70Bxm8g79JCLML4TUWG5PdMtOSjXUvAnYvTwQkmMHwdG93Zpcjm5NeLtT3y285zSupoNy6HwqNvhjCI4jR4CA==
-length: 1558
+edSignature: Tw9l4qFJEPYlKR83WXLxquYnxuh3peiprwbVo6TVM8XFDx3tgcVms+CQ3dbUdE1AiJjSrTmk0aR9O4WQcmKODA==
+length: 1592
 -->
