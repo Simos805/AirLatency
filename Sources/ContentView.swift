@@ -161,7 +161,8 @@ private struct AppIcon: View {
 private struct GlassWindow: ViewModifier {
     func body(content: Content) -> some View {
         if #available(macOS 26, *) {
-            content.glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+            // Ακολουθεί τις γωνίες του ίδιου του παραθύρου, ώστε να μην εξέχει τίποτα πίσω από το γυαλί.
+            content.glassEffect(.regular, in: .rect(corners: .concentric(minimum: 16), isUniform: true))
         } else {
             content.background(.ultraThinMaterial)
         }
