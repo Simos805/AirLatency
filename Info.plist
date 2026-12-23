@@ -8,8 +8,8 @@
 <key>CFBundleIdentifier</key><string>local.airlatency</string>
 <key>CFBundleName</key><string>AirLatency</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <!-- Ξεκινά κρυφή. Το εικονίδιο στο Dock εμφανίζεται μαζί με το παράθυρο. -->
 <key>LSUIElement</key><true/>
@@ -17,7 +17,7 @@
 <key>SUFeedURL</key><string>https://raw.githubusercontent.com/Simos805/AirLatency/main/appcast.xml</string>
 <key>SUPublicEDKey</key><string>ZlcB0RdnaOMWlvftJb/GC0MMa6Ho7IVLvwI7qOJBCS0=</string>
 <key>SUEnableAutomaticChecks</key><true/>
-<key>SUAllowsAutomaticUpdates</key><false/>
+<key>SUAutomaticallyUpdate</key><true/>
 <key>SURequireFeedBundleIdentifier</key><true/>
 <key>SURequireSignedFeed</key><true/>
 <key>SUVerifyUpdateBeforeExtraction</key><true/>
