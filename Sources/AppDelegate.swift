@@ -1,6 +1,6 @@
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     private let model = Model()
     private var window: NSWindow?
     private var quitting = false
@@ -88,9 +88,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.terminate(nil)
     }
 
+    @objc private func removeSetup() { model.setUp(false) }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        item.action != #selector(removeSetup) || GameMode.isSetUp
+    }
+
     private func makeMenu() -> NSMenu {
         let app = NSMenu()
         app.addItem(withTitle: L("about"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: L("setup_remove"), action: #selector(removeSetup), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: L("hide"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())

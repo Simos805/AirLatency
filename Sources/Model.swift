@@ -38,7 +38,7 @@ final class Model: ObservableObject {
     @Published private(set) var latency: Int?
     @Published private(set) var loginItem = SMAppService.Status.notRegistered
 
-    let toolAvailable = GameMode.tool != nil
+    @Published private(set) var isReady = GameMode.isReady
     private let defaults = UserDefaults.standard
     private let bluetooth = BluetoothLatency()
     private let keepAlive = KeepAlive()
@@ -56,6 +56,11 @@ final class Model: ObservableObject {
         keepAliveOn = defaults.bool(forKey: "keepAliveEnabled")
         watchedIDs = defaults.stringArray(forKey: "watchedApps") ?? ["com.apple.FinalCutApp"]
         bluetooth.onChange = { [weak self] in self?.latency = $0 }
+        GameMode.observe { [weak self] in
+            guard let self, self.visible else { return }
+            self.refreshStatus()
+            self.bluetooth.verifySoon()
+        }
         // Το σύστημα ξυπνάει την εφαρμογή μόνο όταν ανοίγει ή κλείνει κάποια άλλη. Κανένα timer.
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self, selector: #selector(appLaunched), name: NSWorkspace.didLaunchApplicationNotification, object: nil)
@@ -77,6 +82,14 @@ final class Model: ObservableObject {
     func setKeepAlive(_ on: Bool) {
         keepAliveOn = on
         defaults.set(on, forKey: "keepAliveEnabled")
+        apply()
+    }
+
+    /// Αλλάζει (ή επαναφέρει) τις ρυθμίσεις του macOS, με κωδικό διαχειριστή.
+    func setUp(_ on: Bool) {
+        GameMode.setUp(on, prompt: L(on ? "setup_help" : "setup_remove"))
+        isReady = GameMode.isReady
+        if !isReady { manualOn = false }
         apply()
     }
 
@@ -115,11 +128,12 @@ final class Model: ObservableObject {
     func shutDown() {
         windowClosed()
         keepAlive.run(on: nil)
-        _ = GameMode.set("auto")
+        _ = GameMode.set(false)
     }
 
     func refreshStatus() {
         gameModeOn = GameMode.isOn()
+        isReady = GameMode.isReady
         loginItem = SMAppService.mainApp.status
     }
 
@@ -160,9 +174,11 @@ final class Model: ObservableObject {
     private func apply() {
         observeOutputIfNeeded()
         keepAlive.run(on: keepAliveOn && conditionMet ? output?.id : nil)
-        let wanted = manualOn || (autoOn && conditionMet)
+        let wanted = isReady && (manualOn || (autoOn && conditionMet))
         if wanted != appliedOn {
-            appliedOn = GameMode.set(wanted ? "on" : "auto") ? wanted : nil
+            appliedOn = GameMode.set(wanted) ? wanted : nil
+            isReady = GameMode.isReady
+            if !isReady { manualOn = false }
             if visible { bluetooth.verifySoon() }
         }
         if visible { refreshStatus() }

@@ -9,7 +9,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 14) {
             row("low", help: "low_help", isOn: model.manualOn, set: model.setManual)
                 .font(.headline)
-                .disabled(!model.toolAvailable)
+                .disabled(!model.isReady)
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(status)
@@ -25,9 +25,14 @@ struct ContentView: View {
                 }
             }
 
+            if !model.isReady {
+                Text(L("setup_help")).font(.caption).opacity(0.8).fixedSize(horizontal: false, vertical: true)
+                Button(L("setup")) { model.setUp(true) }.modifier(GlassButton())
+            }
+
             Divider()
 
-            row("auto", help: "condition", isOn: model.autoOn, set: model.setAuto).disabled(!model.toolAvailable)
+            row("auto", help: "condition", isOn: model.autoOn, set: model.setAuto).disabled(!model.isReady)
             row("keep", help: "condition", isOn: model.keepAliveOn, set: model.setKeepAlive)
             apps
             Label {
@@ -95,7 +100,7 @@ struct ContentView: View {
     }
 
     private var status: String {
-        guard model.toolAvailable else { return L("needs_xcode") }
+        guard model.isReady else { return L("setup_needed") }
         guard let on = model.gameModeOn else { return L("unknown") }
         return L(on ? "on" : "off")
     }
