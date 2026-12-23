@@ -1,0 +1,170 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ContentView: View {
+    @ObservedObject var model: Model
+    let quit: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            row("low", help: "low_help", isOn: model.manualOn, set: model.setManual)
+                .font(.headline)
+                .disabled(!model.toolAvailable)
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(status)
+                    Text(model.output?.name ?? L("no_output")).opacity(0.75).lineLimit(1)
+                }
+                .font(.callout)
+                Spacer()
+                if model.output?.isBluetooth == true {
+                    Text(model.latency.map { "\($0) ms" } ?? "– ms")
+                        .font(.title.weight(.medium)).monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(.default, value: model.latency)
+                }
+            }
+
+            Divider()
+
+            row("auto", help: "condition", isOn: model.autoOn, set: model.setAuto).disabled(!model.toolAvailable)
+            row("keep", help: "condition", isOn: model.keepAliveOn, set: model.setKeepAlive)
+            apps
+            Label {
+                Text(L("condition")).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: model.conditionMet ? "checkmark.circle.fill" : "circle.dashed")
+                    .foregroundStyle(model.conditionMet ? AnyShapeStyle(.green) : AnyShapeStyle(.primary))
+                    .accessibilityLabel(L(model.conditionMet ? "on" : "off"))
+            }
+            .font(.caption)
+            .opacity(0.8)
+
+            Divider()
+
+            row("login", help: "login_help", isOn: model.loginItem == .enabled, set: model.setLaunchAtLogin)
+            if model.loginItem == .requiresApproval {
+                Text(L("login_approve")).font(.caption).opacity(0.8)
+            }
+            HStack {
+                Spacer()
+                Button(L("quit"), action: quit).modifier(GlassButton())
+            }
+        }
+        .padding(EdgeInsets(top: 56, leading: 22, bottom: 20, trailing: 22))
+        .frame(width: 334)
+        .fixedSize()
+        .modifier(GlassWindow())
+        .ignoresSafeArea()
+        .help(L("background_help"))
+        .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+
+    private func row(_ title: String, help: String, isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
+        Toggle(isOn: Binding(get: { isOn }, set: set)) {
+            Text(L(title)).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .help(L(help))
+    }
+
+    // MARK: Εφαρμογές
+
+    private var apps: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 36, maximum: 36), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) {
+            ForEach(model.watchedIDs.map(WatchedApp.init)) { app in
+                AppIcon(app: app, isOpen: model.activeWatchedIDs.contains(app.id)) { model.remove(app.id) }
+            }
+            Menu {
+                ForEach(candidates) { app in
+                    Button(app.name) { model.add(app.id) }
+                }
+                Divider()
+                Button(L("choose"), action: chooseApp)
+            } label: {
+                Image(systemName: "plus").frame(width: 20, height: 20)
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .buttonBorderShape(.circle)
+            .modifier(GlassButton())
+            .frame(width: 36, height: 42, alignment: .top)
+            .help(L("add"))
+            .accessibilityLabel(L("add"))
+        }
+    }
+
+    private var status: String {
+        guard model.toolAvailable else { return L("needs_xcode") }
+        guard let on = model.gameModeOn else { return L("unknown") }
+        return L(on ? "on" : "off")
+    }
+
+    /// Οι ανοιχτές εφαρμογές που δεν είναι ήδη στη λίστα.
+    private var candidates: [WatchedApp] {
+        let ids = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular }
+            .compactMap(\.bundleIdentifier)
+            .filter { !model.watchedIDs.contains($0) && $0 != Bundle.main.bundleIdentifier }
+        return Set(ids).map(WatchedApp.init).sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+    }
+
+    private func chooseApp() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.allowsMultipleSelection = true
+        panel.prompt = L("add")
+        guard panel.runModal() == .OK else { return }
+        panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }.forEach(model.add)
+    }
+}
+
+/// Εικονίδιο με τελεία όταν η εφαρμογή είναι ανοιχτή και κουμπί αφαίρεσης στο πέρασμα του δείκτη.
+private struct AppIcon: View {
+    let app: WatchedApp
+    let isOpen: Bool
+    let remove: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(nsImage: app.icon).resizable().frame(width: 36, height: 36)
+                .overlay(alignment: .topTrailing) {
+                    if hovering {
+                        Button(action: remove) {
+                            Image(systemName: "minus.circle.fill").symbolRenderingMode(.palette).foregroundStyle(.white, .red)
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: 3, y: -3)
+                    }
+                }
+            Circle().fill(.primary).frame(width: 4, height: 4).opacity(isOpen ? 1 : 0)
+        }
+        .onHover { hovering = $0 }
+        .contextMenu { Button(L("remove"), action: remove) }
+        .help(app.name)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(app.name)
+        .accessibilityValue(isOpen ? L("on") : L("off"))
+        .accessibilityAction(named: L("remove"), remove)
+    }
+}
+
+// MARK: - Liquid Glass (με απλή διαφάνεια πριν από το macOS 26)
+
+private struct GlassWindow: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+        } else {
+            content.background(.ultraThinMaterial)
+        }
+    }
+}
+
+private struct GlassButton: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) { content.buttonStyle(.glass) } else { content.buttonStyle(.bordered) }
+    }
+}
