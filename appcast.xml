@@ -1,0 +1,24 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>AirLatency</title>
+        <sparkle:bundleIdentifier>local.airlatency</sparkle:bundleIdentifier>
+        <item>
+            <title>1.0</title>
+            <pubDate>Wed, 23 Dec 2026 19:53:12 +0200</pubDate>
+            <link>https://github.com/Simos805/AirLatency</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[- Updates: AirLatency now finds new versions and installs them itself.
+- New icon with AirPods Pro.
+]]></description>
+            <enclosure url="https://github.com/Simos805/AirLatency/releases/download/v1.0/AirLatency.dmg" length="3863040" type="application/octet-stream" sparkle:edSignature="VfHxZREICnWx8ucNxQm6mMphM02epTP4vurmicgto6ejpSllSSbRKMFtZyl2AgO1Gl0JG16e4K1RfMcHMnsnDQ=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: 4+OwGoZugQbncxTs9t/k/egY4EChY/ZumrVKCCehzOjZb6LqZBSkiOq6XwG61IgoH++AgKQDKFpzgD6bioPwBg==
+length: 1434
+-->
