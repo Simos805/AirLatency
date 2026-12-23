@@ -58,9 +58,33 @@
     {
       "layers": [
         {
+          "glass": false,
+          "image-name": "details.svg",
+          "name": "details",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.62000,0.62000,0.65000,1.00000",
+                  "display-p3:0.55000,0.55000,0.58000,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.20000,0.20000,0.22000,1.00000",
+                  "display-p3:0.20000,0.20000,0.22000,1.00000"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "glass": true,
-          "image-name": "headphones.svg",
-          "name": "headphones",
+          "image-name": "airpods.svg",
+          "name": "airpods",
           "fill-specializations": [
             {
               "value": {
@@ -75,7 +99,31 @@
               "value": {
                 "linear-gradient": [
                   "display-p3:1.00000,1.00000,1.00000,1.00000",
-                  "display-p3:0.78000,0.78000,0.81000,1.00000"
+                  "display-p3:0.80000,0.80000,0.83000,1.00000"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "glass": true,
+          "image-name": "tips.svg",
+          "name": "tips",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.60000,0.60000,0.63000,1.00000",
+                  "display-p3:0.45000,0.45000,0.48000,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.62000,0.62000,0.65000,1.00000",
+                  "display-p3:0.50000,0.50000,0.53000,1.00000"
                 ]
               }
             }
