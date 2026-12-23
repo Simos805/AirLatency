@@ -45,6 +45,10 @@ final class Model: ObservableObject {
     private var observingOutput = false
     private var appliedOn: Bool?
     private var visible = false
+
+    /// Καλείται όταν η εφαρμογή δεν κάνει τίποτα που θα διέκοπτε μια επανεκκίνηση.
+    var onIdle: () -> Void = {}
+    var isIdle: Bool { !visible && appliedOn != true && keepAlive.device == nil }
     private lazy var outputListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
         guard let self, self.observingOutput else { return }
         self.output = AudioOutput.current()
@@ -123,6 +127,7 @@ final class Model: ObservableObject {
         visible = false
         observeOutputIfNeeded()
         bluetooth.stop()
+        if isIdle { onIdle() }
     }
 
     func shutDown() {
@@ -182,6 +187,7 @@ final class Model: ObservableObject {
             if visible { bluetooth.verifySoon() }
         }
         if visible { refreshStatus() }
+        if isIdle { onIdle() }
     }
 
     /// Παρακολουθεί την έξοδο ήχου μόνο όταν τη χρειάζεται το παράθυρο ή τα αυτόματα.

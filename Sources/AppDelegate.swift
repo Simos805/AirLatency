@@ -2,14 +2,14 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     private let model = Model()
-    private lazy var updates = Updates { [weak self] in self?.quitting = true }
+    private lazy var updates = Updates(isIdle: { [model] in model.isIdle }, willRelaunch: { [weak self] in self?.quitting = true })
     private var window: NSWindow?
     private var quitting = false
     private var sigterm: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         NSApp.mainMenu = makeMenu()
-        _ = updates
+        model.onIdle = { [updates] in updates.installWhenIdle() }
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in self?.quitting = true }
 
@@ -19,7 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         sigterm?.setEventHandler { [weak self] in self?.quitCompletely() }
         sigterm?.resume()
 
-        if !launchedAtLogin { showWindow() }
+        let quiet = Updates.consumeQuietRelaunch()
+        if !launchedAtLogin && !quiet { showWindow() }
     }
 
     private var launchedAtLogin: Bool {

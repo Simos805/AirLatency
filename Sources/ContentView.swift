@@ -63,6 +63,8 @@ struct ContentView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            row("update_install", help: "update_install_help", isOn: updates.installsAutomatically) { updates.installsAutomatically = $0 }
+                .disabled(updates.schedule == .never)
             HStack {
                 Button(L(updates.isWaiting ? "update_ready" : "update_now"), action: updates.check).modifier(GlassButton())
                 Spacer()
@@ -106,7 +108,9 @@ struct ContentView: View {
             .menuIndicator(.hidden)
             .buttonBorderShape(.circle)
             .modifier(GlassButton())
-            .frame(width: 36, height: 42, alignment: .top)
+            // Ίδιο πλαίσιο με τα εικονίδια, που έχουν από κάτω χώρο για την τελεία
+            .frame(width: 36, height: 36)
+            .frame(height: 42, alignment: .top)
             .help(L("add"))
             .accessibilityLabel(L("add"))
         }
