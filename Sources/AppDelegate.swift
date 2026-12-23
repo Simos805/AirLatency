@@ -2,12 +2,14 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     private let model = Model()
+    private lazy var updates = Updates { [weak self] in self?.quitting = true }
     private var window: NSWindow?
     private var quitting = false
     private var sigterm: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         NSApp.mainMenu = makeMenu()
+        _ = updates
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in self?.quitting = true }
 
@@ -58,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         quitting = false
         NSApp.setActivationPolicy(.regular)
         if window == nil {
-            let host = NSHostingController(rootView: ContentView(model: model) { [weak self] in self?.quitCompletely() })
+            let host = NSHostingController(rootView: ContentView(model: model, updates: updates) { [weak self] in self?.quitCompletely() })
             host.sizingOptions = .preferredContentSize
             host.safeAreaRegions = []
             let window = NSWindow(contentViewController: host)
@@ -90,13 +92,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     @objc private func removeSetup() { model.setUp(false) }
 
+    @objc private func checkForUpdates() { updates.check() }
+
+    @objc private func toggleAutomaticUpdates() { updates.isAutomatic.toggle() }
+
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        item.action != #selector(removeSetup) || GameMode.isSetUp
+        switch item.action {
+        case #selector(removeSetup): return GameMode.isSetUp
+        case #selector(checkForUpdates): return updates.canCheck
+        case #selector(toggleAutomaticUpdates):
+            item.state = updates.isAutomatic ? .on : .off
+            return true
+        default: return true
+        }
     }
 
     private func makeMenu() -> NSMenu {
         let app = NSMenu()
         app.addItem(withTitle: L("about"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: L("update"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("update_auto"), action: #selector(toggleAutomaticUpdates), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: L("setup_remove"), action: #selector(removeSetup), keyEquivalent: "").target = self
         app.addItem(.separator())

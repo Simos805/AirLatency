@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @ObservedObject var model: Model
+    @ObservedObject var updates: Updates
     let quit: () -> Void
 
     var body: some View {
@@ -52,6 +53,9 @@ struct ContentView: View {
                 Text(L("login_approve")).font(.caption).opacity(0.8)
             }
             HStack {
+                if updates.isWaiting {
+                    Button(L("update_ready"), action: updates.check).modifier(GlassButton())
+                }
                 Spacer()
                 Button(L("quit"), action: quit).modifier(GlassButton())
             }
