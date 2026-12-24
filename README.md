@@ -19,10 +19,10 @@ A small macOS app that switches AirPods to their low latency Bluetooth mode when
 ## What it does
 
 - **Low latency:** turns on macOS Game Mode by hand, and with it the low latency mode of AirPods. On the AirPods it was developed with, macOS reported a drop from 150 ms to 60 ms.
-- **Automatic low latency:** turns it on only while one of the apps you choose is open *and* sound is going to AirPods.
-- **Keep AirPods awake:** under the same condition, plays an inaudible signal so the audio connection stays active.
+- **Automatic low latency:** turns it on only while one of the apps you choose is open *and* sound is going to AirPods or Beats.
+- **Keep audio awake:** plays an inaudible signal so the start of a sound is not cut off. It runs while one of the same apps is open *and* sound is going to a device you choose, such as AirPods or a Studio Display. Until you choose others, that is AirPods and Beats.
 - **Live latency:** shows the value macOS logs for the headphones each time it changes.
-- **Updates itself:** finds new versions and installs them when you are not using it. Nothing else needs to be installed.
+- **Updates itself:** finds new versions and installs them when you are not using it. Nothing else needs to be installed. See the [changelog](CHANGELOG.md).
 - **Runs in the background:** closing the window or pressing ⌘Q hides the app completely. Open it again to get the window back, or use the Quit button to stop it.
 
 The interface is translated into 36 languages. The translations have not been reviewed by native speakers, so corrections are welcome in [`Localizations.txt`](Localizations.txt).
@@ -54,7 +54,7 @@ In testing, both methods brought the same AirPods down to 60 ms. If the Game Mod
 
 ### Updates
 
-AirLatency looks for a new version every day and installs it by itself. It waits until its window is closed and neither low latency nor Keep AirPods awake is running, so it does not interrupt your work. It then restarts in the background, without opening a window.
+AirLatency looks for a new version every day and installs it by itself. It waits until its window is closed and neither low latency nor Keep audio awake is running, so it does not interrupt your work. It then restarts in the background, without opening a window.
 
 In the window you can change the check to every week or never, turn off **Install updates automatically**, or click **Check Now**. When a new version is waiting, that button turns into **Update Available…**; click it to install right away.
 
