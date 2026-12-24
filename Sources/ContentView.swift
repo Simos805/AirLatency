@@ -36,18 +36,16 @@ struct ContentView: View {
 
             Divider()
 
-            row("auto", help: "condition", isOn: model.autoOn, set: model.setAuto).disabled(!model.isReady)
-            row("keep", help: "condition", isOn: model.keepAliveOn, set: model.setKeepAlive)
-            apps
-            Label {
-                Text(L("condition")).fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: model.conditionMet ? "checkmark.circle.fill" : "circle.dashed")
-                    .foregroundStyle(model.conditionMet ? AnyShapeStyle(.green) : AnyShapeStyle(.primary))
-                    .accessibilityLabel(L(model.conditionMet ? "on" : "off"))
+            VStack(alignment: .leading, spacing: 6) {
+                row("auto", help: "condition", isOn: model.autoOn, set: model.setAuto).disabled(!model.isReady)
+                condition(model.autoOn && model.autoMet) { Text(L("airpods")).opacity(0.8) }
             }
-            .font(.caption)
-            .opacity(0.8)
+            VStack(alignment: .leading, spacing: 6) {
+                row("keep", help: "condition", isOn: model.keepAliveOn, set: model.setKeepAlive)
+                condition(model.keepAliveOn && model.keepMet) { devices }
+            }
+            apps
+            Text(L("condition")).font(.caption).opacity(0.8).fixedSize(horizontal: false, vertical: true)
 
             Divider()
 
@@ -86,6 +84,55 @@ struct ContentView: View {
         }
         .toggleStyle(.switch)
         .help(L(help))
+    }
+
+    // MARK: Συσκευές ήχου
+
+    /// Σε ποιες συσκευές ισχύει μια αυτόματη λειτουργία, με πράσινη ένδειξη όταν είναι ενεργή τώρα.
+    private func condition(_ active: Bool, @ViewBuilder content: () -> some View) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: active ? "checkmark.circle.fill" : "circle.dashed")
+                .foregroundStyle(active ? AnyShapeStyle(.green) : AnyShapeStyle(.primary))
+                .opacity(0.8)
+                .accessibilityLabel(L(active ? "on" : "off"))
+            content()
+        }
+        .font(.caption)
+    }
+
+    private var devices: some View {
+        Menu {
+            ForEach(deviceChoices, id: \.key) { device in
+                Toggle(device.name, isOn: Binding(get: { model.keepDevices[device.key] != nil },
+                                                  set: { model.setKeepDevice(device.key, name: device.name, $0) }))
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(chosenDevices).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+            }
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .opacity(0.8)
+        .help(chosenDevices)
+    }
+
+    /// Πρώτα τα AirPods, μετά οι συνδεδεμένες συσκευές και όσες έχουν επιλεγεί αλλά λείπουν τώρα.
+    private var deviceChoices: [(key: String, name: String)] {
+        var choices = [(key: AudioOutput.airPodsKey, name: L("airpods"))]
+        let connected = model.outputs.filter { !$0.isVirtual || $0.key == model.output?.key || model.keepDevices[$0.key] != nil }
+        for (key, name) in connected.map({ ($0.key, $0.name) }) + model.keepDevices.sorted(by: { $0.value < $1.value })
+        where !choices.contains(where: { $0.key == key }) {
+            choices.append((key, name))
+        }
+        return choices
+    }
+
+    private var chosenDevices: String {
+        let names = deviceChoices.filter { model.keepDevices[$0.key] != nil }.map(\.name)
+        return names.isEmpty ? L("devices") : names.joined(separator: ", ")
     }
 
     // MARK: Εφαρμογές

@@ -30,11 +30,14 @@ final class Model: ObservableObject {
     @Published private(set) var autoOn: Bool
     @Published private(set) var keepAliveOn: Bool
     @Published private(set) var watchedIDs: [String]
+    /// Οι συσκευές ήχου του keep alive: αναγνωριστικό και όνομα, ώστε να φαίνονται και αποσυνδεδεμένες.
+    @Published private(set) var keepDevices: [String: String]
 
     // Κατάσταση, ενημερώνεται μόνο όσο φαίνεται το παράθυρο
     @Published private(set) var gameModeOn: Bool?
     @Published private(set) var activeWatchedIDs: Set<String> = []
     @Published private(set) var output: AudioOutput?
+    @Published private(set) var outputs: [AudioOutput] = []
     @Published private(set) var latency: Int?
     @Published private(set) var loginItem = SMAppService.Status.notRegistered
 
@@ -52,6 +55,7 @@ final class Model: ObservableObject {
     private lazy var outputListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
         guard let self, self.observingOutput else { return }
         self.output = AudioOutput.current()
+        if self.visible { self.outputs = AudioOutput.all() }
         self.apply()
     }
 
@@ -59,6 +63,7 @@ final class Model: ObservableObject {
         autoOn = defaults.bool(forKey: "autoEnabled")
         keepAliveOn = defaults.bool(forKey: "keepAliveEnabled")
         watchedIDs = defaults.stringArray(forKey: "watchedApps") ?? ["com.apple.FinalCutApp"]
+        keepDevices = defaults.dictionary(forKey: "keepAliveDevices") as? [String: String] ?? [AudioOutput.airPodsKey: ""]
         bluetooth.onChange = { [weak self] in self?.latency = $0 }
         GameMode.observe { [weak self] in
             guard let self, self.visible else { return }
@@ -115,9 +120,16 @@ final class Model: ObservableObject {
 
     func remove(_ id: String) { saveWatched(watchedIDs.filter { $0 != id }) }
 
+    func setKeepDevice(_ key: String, name: String, _ on: Bool) {
+        keepDevices[key] = on ? name : nil
+        defaults.set(keepDevices, forKey: "keepAliveDevices")
+        apply()
+    }
+
     func windowShown() {
         guard !visible else { return refreshStatus() }
         visible = true
+        outputs = AudioOutput.all()
         bluetooth.start()
         apply()
     }
@@ -173,13 +185,15 @@ final class Model: ObservableObject {
         note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
     }
 
-    /// Η κοινή συνθήκη για τα αυτόματα: ανοιχτή εφαρμογή ΚΑΙ ήχος στα AirPods.
-    var conditionMet: Bool { !activeWatchedIDs.isEmpty && output?.isAirPods == true }
+    /// Για το αυτόματο χαμηλό latency: ανοιχτή εφαρμογή ΚΑΙ ήχος σε AirPods ή Beats.
+    var autoMet: Bool { !activeWatchedIDs.isEmpty && output?.isAirPods == true }
+    /// Για το keep alive: ανοιχτή εφαρμογή ΚΑΙ ήχος σε κάποια από τις επιλεγμένες συσκευές.
+    var keepMet: Bool { !activeWatchedIDs.isEmpty && output.map { keepDevices[$0.key] != nil } == true }
 
     private func apply() {
         observeOutputIfNeeded()
-        keepAlive.run(on: keepAliveOn && conditionMet ? output?.id : nil)
-        let wanted = isReady && (manualOn || (autoOn && conditionMet))
+        keepAlive.run(on: keepAliveOn && keepMet ? output?.id : nil)
+        let wanted = isReady && (manualOn || (autoOn && autoMet))
         if wanted != appliedOn {
             appliedOn = GameMode.set(wanted) ? wanted : nil
             isReady = GameMode.isReady
